@@ -1,0 +1,14 @@
+# Patient / medical image data (KVKK & ethics: never commit images)
+data/
+_unused_bone_scintigraphy/
+results/
+
+# Virtual environment & caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Checkpoints
+*.pt
+*.pth

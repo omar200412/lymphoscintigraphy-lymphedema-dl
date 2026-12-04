@@ -118,6 +118,11 @@ def main() -> None:
         "⚠️ Yalnızca akademik araştırma amaçlıdır — tıbbi cihaz değildir ve klinik tanı koymaz."
     )
 
+    meta_df = load_dataset_meta()
+    n_total = len(meta_df)
+    n_pos = int((meta_df["label"] == 1).sum())
+    n_neg = int((meta_df["label"] == 0).sum())
+
     with st.sidebar:
         st.header("Deney Ayarları")
         config_name = st.selectbox(
@@ -135,21 +140,19 @@ def main() -> None:
             """
         )
         st.divider()
-        st.metric("Veri Seti", "60 Görüntü", "50 Lenfödem / 10 Sağlam")
+        st.metric("Veri Seti", f"{n_total} Görüntü", f"{n_pos} Lenfödem / {n_neg} Sağlam")
         st.metric("Toplam Eğitim", "180 Katman", "3 Model × 4 Ayar × 3 Tohum × 5 Kat")
 
     tab_live, tab_results, tab_data = st.tabs([
         "🔍 Canlı Tahmin & Grad-CAM",
         "📊 Deney Sonuçları (Ç2 / Ç3 / Ç4)",
-        "🗂️ Veri Seti Gezgini (60 Tarama)",
+        f"🗂️ Veri Seti Gezgini ({n_total} Tarama)",
     ])
-
-    meta_df = load_dataset_meta()
 
     with tab_live:
         mode = st.radio(
             "Görüntü Kaynağı",
-            ["Kayıtlı Test Taramaları (60 Held-Out)", "Özel Görüntü Yükle (PNG / JPG / DICOM)"],
+            [f"Kayıtlı Test Taramaları ({n_total} Held-Out)", "Özel Görüntü Yükle (PNG / JPG / DICOM)"],
             horizontal=True,
         )
 
@@ -161,7 +164,7 @@ def main() -> None:
         if mode.startswith("Kayıtlı"):
             col_f1, col_f2 = st.columns([1, 2])
             with col_f1:
-                cls_filter = st.selectbox("Sınıf Filtresi", ["Tümü (60)", "Lenfödem (50)", "Sağlam (10)"])
+                cls_filter = st.selectbox("Sınıf Filtresi", [f"Tümü ({n_total})", f"Lenfödem ({n_pos})", f"Sağlam ({n_neg})"])
             filt_df = meta_df.copy()
             if cls_filter.startswith("Lenfödem"):
                 filt_df = filt_df[filt_df["label"] == 1]
@@ -271,7 +274,7 @@ def main() -> None:
             st.image(str(FIGURES_DIR / "fig_gradcam_grid.png"), caption="TP / TN / FP / FN Grad-CAM Özeti", use_container_width=True)
 
     with tab_data:
-        st.subheader("60 Gerçek NIH Open-i / PMC Lenfosintigrafi Taraması")
+        st.subheader(f"{n_total} Gerçek NIH Open-i / PMC Lenfosintigrafi Taraması")
         show_cols = [c for c in ["image_id", "label", "extremity", "pmcid", "source_figure", "license", "clinical_note"] if c in meta_df.columns]
         st.dataframe(meta_df[show_cols], use_container_width=True, height=520)
 

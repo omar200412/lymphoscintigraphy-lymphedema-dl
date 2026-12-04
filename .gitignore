@@ -1,6 +1,7 @@
 # Patient / medical image data (KVKK & ethics: never commit images)
 data/
 _unused_bone_scintigraphy/
+_backup_60/
 results/
 
 # Virtual environment & caches

@@ -35,21 +35,21 @@
 
 ---
 
-### Slayt 4 — Veri Seti ve Sızıntı Önlemeli Kürasyon (N = 60)
+### Slayt 4 — Veri Seti ve Sızıntı Önlemeli Kürasyon (N = 90)
 - **Maddeler:**
-  - **Kaynak:** NIH Open-i / PubMed Central açık erişimli hakemli makalelerden (35 yayın) derlenen **60 tekil hasta** planar lenfosintigrafisi (`50` lenfödemli, `10` sağlam).
-  - Çok panelli figürler tekil taramalara kırpıldı; klinik fotoğraflar ve SPECT/CT bindirmeleri dışlandı.
+  - **Kaynak:** NIH Open-i / PubMed Central açık erişimli hakemli makalelerden derlenen **90 tekil hasta** planar lenfosintigrafisi (`75` lenfödemli, `15` sağlam — önerideki 5:1 oran korunarak %50 genişletildi).
+  - Çok panelli figürler tekil taramalara kırpıldı; klinik fotoğraflar, SPECT/CT bindirmeleri ve yayınlar arası tekrar şekiller dışlandı.
   - **Ön İşleme:** Gri tonlama, arka plan kenar medyanı ile kare tamamlama (beyaz arka planda siyah kenarlık artefaktını önlemek için), `224×224` boyutlandırma.
-  - **Bölme:** Hasta bazlı **5-Katlı Katmanlı Çapraz Doğrulama** (`48` eğitim / `12` test) × **3 rastgele tohum** (sıfır veri sızıntısı).
+  - **Bölme:** Hasta bazlı **5-Katlı Katmanlı Çapraz Doğrulama** (`72` eğitim / `18` test; her katmanda `3` sağlam) × **3 rastgele tohum** (sıfır veri sızıntısı).
 
 ---
 
 ### Slayt 5 — Deney Mimarisi ve Eğitim Protokolü (180 Eğitim)
-- **Görsel:** Basit yatay akış şeması: `Veri (60) → 5-Katlı CV × 3 Tohum → 3 Model × 4 Konfigürasyon (180 Eğitim) → Bootstrap Metrikler + Temperature Scaling + Grad-CAM + Hız`.
+- **Görsel:** Basit yatay akış şeması: `Veri (90) → 5-Katlı CV × 3 Tohum → 3 Model × 4 Konfigürasyon (180 Eğitim) → Bootstrap Metrikler + Temperature Scaling + Grad-CAM + Hız`.
 - **Maddeler:**
   - **2 Aşamalı İnce Ayar:** Önce yalnız başlık (10 epoch, `1e-3`), sonra son blok (15 epoch, `1e-4`).
   - **4 Konfigürasyon:** Ham (`raw`), Sınıf Ağırlıklı (`weighted`), Kontrollü Veri Artırmalı (`augmented`, $\pm 10^\circ$ döndürme, `0,9–1,1` ölçek, $\pm \%10$ parlaklık/kontrast; yatay çevirme kapalı), İkisi Birlikte (`both`).
-  - **Donanım & Test:** Yerel RTX 4060 Ti (8 GB) üzerinde `31,2` dk; `pytest` ile **12/12** otomatik test.
+  - **Donanım & Test:** Yerel RTX 4060 Ti (8 GB) üzerinde `39,4` dk; `pytest` ile **12/12** otomatik test.
 
 ---
 
@@ -57,8 +57,8 @@
 - **Görsel:** `results/figures/fig_roc_curves.png`
 - **Öne Çıkan Sayılar:**
   - **ResNet50 (Ham):** Tam olarak `%83,3` çoğunluk temel modeline çöktü (**Specificity = `0,000`**!).
-  - **DenseNet121 (Ağırlıklı + Artırmalı):** En yüksek **Specificity (`0,667`)**, **Dengeli Doğruluk (`0,763`)** ve **MCC (`0,469`)**.
-  - **EfficientNetB0:** En yüksek **ROC-AUC** (`0,796 ± 0,055`).
+  - **EfficientNetB0 (Ağırlıklı + Artırmalı):** En yüksek **ROC-AUC (`0,844 ± 0,057`)**, **Specificity (`0,644`)**, **Dengeli Doğruluk (`0,764`)** ve **MCC (`0,490`)**.
+  - **DenseNet121 (Veri Artırmalı / Ağırlıklı + Artırmalı):** `ROC-AUC = 0,830 / 0,821`, `Specificity = 0,578`.
 - **Konuşma Notu:** ResNet50'nin ham halde `%83,3` doğrulukla nasıl `0` özgüllük verdiğini vurgulayın — bu, tezin 1. bölümündeki hipotezin doğrudan kanıtıdır.
 
 ---
@@ -66,22 +66,19 @@
 ### Slayt 7 — Bulgular 2: Karışıklık Matrisleri (Ç2)
 - **Görsel:** `results/figures/fig_confusion_matrices.png`
 - **Maddeler:**
-  - `DenseNet121 (Ağırlıklı + Artırmalı)`: 10 sağlam vakanın ortalama `6,7`'sini doğru yakalarken 50 lenfödemlinin `43,0`'ını doğru tespit ediyor.
-  - `EfficientNetB0 (Sınıf Ağırlıklı)`: `6,3/10` sağlam, `42,3/50` lenfödemli.
-  - `ResNet50 (Ham)`: `0,0/10` sağlam, `50,0/50` lenfödemli (tam çöküş).
+  - `EfficientNetB0 (Ağırlıklı + Artırmalı)`: 15 sağlam vakanın ortalama `9,7`'sini doğru yakalarken 75 lenfödemlinin `66,3`'ünü doğru tespit ediyor.
+  - `DenseNet121 (Ağırlıklı + Artırmalı)`: `8,7/15` sağlam, `65,0/75` lenfödemli.
+  - `ResNet50 (Ham)`: `0,0/15` sağlam, `75,0/75` lenfödemli (tam çöküş).
 
 ---
 
 ### Slayt 8 — Bulgular 3: Dengesizlik Müdahalelerinin Etkisi ve Bootstrap GA (Ç3)
 - **Görsel:** `results/figures/fig_imbalance_deltas.png`
-- **Öne Çıkan Sayılar:**
-  - **DenseNet121 (`Ağırlıklı + Artırmalı` vs. `Ham`):**
-    - `Δ Specificity = +0,400 [%95 GA: +0,148, +0,625]`
-    - `Δ Dengeli Doğruluk = +0,153 [%95 GA: +0,024, +0,270]`
-  - **EfficientNetB0 (`Sınıf Ağırlıklı` vs. `Ham`):**
-    - `Δ Specificity = +0,267 [%95 GA: +0,111, +0,444]`
-    - `Δ Dengeli Doğruluk = +0,090 [%95 GA: +0,003, +0,181]`
-- **Konuşma Notu:** Güven aralıklarının sıfırın tamamen üzerinde olduğunu, aynı zamanda özgüllük artarken duyarlılıkta kontrollü bir ödünleşim (*trade-off*) oluştuğunu açıklayın.
+- **Öne Çıkan Sayılar (`Ağırlıklı + Artırmalı` vs. `Ham` — 3 mimaride de %95 GA > 0):**
+  - **ResNet50:** `Δ Specificity = +0,289 [+0,074, +0,539]`, `Δ Dengeli Doğruluk = +0,113 [+0,004, +0,240]`
+  - **DenseNet121:** `Δ Specificity = +0,222 [+0,103, +0,356]`
+  - **EfficientNetB0:** `Δ Specificity = +0,222 [+0,102, +0,357]`, `Δ Dengeli Doğruluk = +0,076 [+0,010, +0,142]`
+- **Konuşma Notu:** Her üç mimaride de güven aralıklarının sıfırın tamamen üzerinde olduğunu, aynı zamanda özgüllük artarken duyarlılıkta kontrollü bir ödünleşim (*trade-off*) oluştuğunu açıklayın.
 
 ---
 
@@ -89,10 +86,9 @@
 - **Görsel:** `results/figures/fig_reliability_diagrams_both.png`
 - **Öne Çıkan Sayılar:**
   - Çapraz uydurmalı (*cross-fit*) **Temperature Scaling** ile test sızıntısı sıfırda tutuldu.
-  - **Başarı Kriteri Aşıldı:** ECE, 3 mimarinin tamamında (12 deneyin 10'unda) düştü.
-  - **En Büyük İyileşme (`EfficientNetB0 Ağırlıklı + Artırmalı`):**
-    - `ECE: 0,2143 → 0,0668` (`Δ = -0,1475`)
-    - `Brier Score: 0,2130 → 0,1594` ($T = 5,45$)
+  - **Başarı Kriteri Aşıldı:** ECE, 3 mimarinin tamamında (**12 deneyin 11'inde**) düştü!
+  - **DenseNet121 (Veri Artırmalı):** En düşük kalibreli hata **`ECE = 0,0221`** (`0,0302 → 0,0221`).
+  - **EfficientNetB0:** Tüm ayarlarda güçlü düşüş (`Veri Artırmalı`: `0,1124 → 0,0505`; `Ağırlıklı + Artırmalı`: `0,1200 → 0,0681`).
 - **Konuşma Notu:** En yüksek ROC-AUC'ye sahip EfficientNetB0'ın ham halde en aşırı özgüvenli model olduğunu ve tek bir sıcaklık parametresiyle güven eğrisinin diyagonale oturduğunu gösterin.
 
 ---

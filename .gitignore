@@ -2,6 +2,7 @@
 data/
 _unused_bone_scintigraphy/
 _backup_60/
+_gh_pages/
 results/
 
 # Virtual environment & caches
